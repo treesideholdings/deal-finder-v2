@@ -1,0 +1,36 @@
+{% extends 'base_mobile.html' %}
+{% from '_macros.html' import initials_badge %}
+{% block title %}Me · Treeside Field{% endblock %}
+{% block mtitle %}Me{% endblock %}
+
+{% block content %}
+<div class="row-flex mb-4" style="gap:var(--s-3)">
+  {{ initials_badge(u.full_name) }}
+  <div>
+    <div style="font-weight:700;font-size:var(--t-16)">{{ u.full_name }}</div>
+    <div class="muted" style="font-size:var(--t-12)">{{ u.title or u.role|title }}{% if u.company %} · {{ u.company }}{% endif %}</div>
+  </div>
+</div>
+
+<h3 class="section-title">My open tasks</h3>
+{% if tasks %}
+<div class="m-list">
+  {% for t in tasks %}
+    <label class="m-card" style="align-items:center;cursor:pointer">
+      <input type="checkbox" hx-post="/api/task/{{ t.id }}/toggle" hx-swap="none" {{ 'checked' if t.status=='done' }} style="width:auto;flex:none">
+      <div class="body">
+        <div class="addr">{{ t.title }}</div>
+        <div class="sub"><span>{{ t.address_full or 'General' }}</span>{% if t.due_date %}<span>due {{ t.due_date }}</span>{% endif %}</div>
+      </div>
+    </label>
+  {% endfor %}
+</div>
+{% else %}
+<div class="muted" style="font-size:var(--t-14)">No open tasks. Nice work.</div>
+{% endif %}
+
+<div class="mt-4" style="display:flex;flex-direction:column;gap:var(--s-2)">
+  <a class="btn" href="/">Open desktop console</a>
+  <a class="btn btn-danger" href="/logout">Log out</a>
+</div>
+{% endblock %}

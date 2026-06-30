@@ -1,0 +1,18 @@
+{% from '_macros.html' import score_pill, spread_val, initials_badge, aging_badge %}
+<div class="kcard" draggable="true" data-id="{{ d.id }}"
+     hx-get="/deals/{{ d.id }}/drawer" hx-target="#drawer-host" hx-swap="innerHTML">
+  <div class="row-flex" style="justify-content:space-between;gap:var(--s-2)">
+    {{ score_pill(d.deal_score) }}
+    {{ aging_badge(d.stage_changed_at) }}
+  </div>
+  <div class="addr" title="{{ d.address_full }}" style="margin-top:6px">{{ d.address_full or 'Address pending' }}</div>
+  <div class="muted" style="font-size:var(--t-12)">{{ d.city }}, {{ d.state }}</div>
+  <div class="nums">
+    <span title="Price">{{ d.price|money_k }}</span>
+    <span title="Spread">{{ spread_val(d.spread) }}</span>
+  </div>
+  <div class="meta">
+    <span>{% if d.lister_name %}{{ initials_badge(d.lister_name) }}{% else %}<span class="muted">No lister</span>{% endif %}</span>
+    <span class="muted">{{ d.property_type or '—' }}</span>
+  </div>
+</div>

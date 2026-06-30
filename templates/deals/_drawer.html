@@ -1,0 +1,69 @@
+{% from '_macros.html' import score_pill, stage_menu, star, spread_val %}
+{% set listing_id = l.id %}{% set tags = l.tags %}
+<div class="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside class="drawer" x-data>
+  <div class="drawer-head">
+    {{ score_pill(l.deal_score) }}
+    <div style="min-width:0">
+      <div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ l.address_full or 'Address pending' }}</div>
+      <div class="muted" style="font-size:var(--t-12)">{{ l.city }}, {{ l.state }} {{ l.zip }}</div>
+    </div>
+    <div class="drawer-close row-flex">
+      {{ star(l.id, l.is_saved) }}
+      <a class="btn btn-sm" href="/deals/{{ l.id }}">Open ↗</a>
+      <button class="btn-icon" onclick="closeDrawer()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+  </div>
+  <div class="drawer-body">
+    {# photos #}
+    {% if l.photos %}
+    <div class="carousel" style="padding:var(--s-4) var(--s-4) 0" x-data="{lb:null}">
+      {% for p in l.photos %}<img src="{{ p }}" alt="photo" loading="lazy" @click="lb='{{ p }}'">{% endfor %}
+      <template x-if="lb"><div class="lightbox" @click="lb=null"><img :src="lb"></div></template>
+    </div>
+    {% endif %}
+
+    <div class="card-pad">
+      {# financial grid #}
+      <div class="field-grid mb-4">
+        <div class="kv"><div class="k">Price</div><div class="v mono">{{ l.price|money }}</div></div>
+        <div class="kv"><div class="k">ARV</div><div class="v mono">{{ l.arv|money }}</div></div>
+        <div class="kv"><div class="k">Est. repairs</div><div class="v mono">{{ l.est_repair_cost|money }}</div></div>
+        <div class="kv"><div class="k">Spread</div><div class="v mono">{{ spread_val(l.spread) }}</div></div>
+        <div class="kv"><div class="k">70% rule</div><div class="v">{{ 'Meets ✓' if l.meets_70 else 'Below' }}</div></div>
+        <div class="kv"><div class="k">Bd / Ba / Sqft</div><div class="v mono">{{ l.beds or '—' }} / {{ l.baths or '—' }} / {{ '{:,}'.format(l.sqft) if l.sqft else '—' }}</div></div>
+      </div>
+
+      <div class="row-flex mb-4">
+        <span>Stage:</span><span class="stage-host">{{ stage_menu(l.id, l.stage) }}</span>
+      </div>
+
+      <div class="tags-section mb-4">{% include 'deals/_tags_host.html' with context %}</div>
+
+      {% if l.description %}<p class="muted mb-4">{{ l.description }}</p>{% endif %}
+
+      {# contact #}
+      <div class="card card-pad mb-4" style="background:var(--surface-2)">
+        <div class="kv" style="border:none;padding:0">
+          <div class="k">Lister</div>
+          <div class="v">{{ l.lister_name or '—' }}
+            {% if l.lister_phone or l.contact_phone %}<a class="btn btn-sm" style="float:right" href="tel:{{ l.lister_phone or l.contact_phone }}">Call</a>{% endif %}
+          </div>
+          {% if l.lister_phone or l.contact_phone %}<div class="muted mono" style="font-size:var(--t-12)">{{ l.lister_phone or l.contact_phone }}</div>{% endif %}
+        </div>
+      </div>
+
+      {# recent activity #}
+      <h4 class="section-title">Recent activity</h4>
+      {% for e in events %}
+        <div class="kv"><div class="v" style="font-weight:500;font-size:var(--t-14)">{{ e.summary }}</div>
+          <div class="muted" style="font-size:var(--t-12)">{{ e.user_name or 'System' }} · {{ e.created_at|ago }}</div></div>
+      {% else %}<div class="muted">No activity yet.</div>{% endfor %}
+
+      <div class="row-flex mt-4 gap-2">
+        <a class="btn btn-primary" href="/deals/{{ l.id }}">Open full record ↗</a>
+        {% if l.post_url %}<a class="btn" href="{{ l.post_url }}" target="_blank" rel="noopener">Source post</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</aside>

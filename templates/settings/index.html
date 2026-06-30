@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Settings · {{ BRAND }}{% endblock %}
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+<div class="page-wrap" style="max-width:680px">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="flash {{ cat }} mb-4">{{ m }}</div>{% endfor %}
+  {% endwith %}
+
+  {# ---- Profile ---- #}
+  <div class="card card-pad mb-4">
+    <h3 class="section-title">Profile</h3>
+    <form method="post" action="/settings">
+      <input type="hidden" name="action" value="profile">
+      <div class="field"><label>Full name</label><input type="text" name="full_name" value="{{ u.full_name or '' }}"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3)">
+        <div class="field"><label>Title</label><input type="text" name="title" value="{{ u.title or '' }}" placeholder="e.g. Acquisitions"></div>
+        <div class="field"><label>Company</label><input type="text" name="company" value="{{ u.company or '' }}" placeholder="Treeside Holdings"></div>
+      </div>
+      <div class="field"><label>Phone</label><input type="tel" name="phone" value="{{ u.phone or '' }}"></div>
+      <div class="field"><label>Email</label><input type="email" value="{{ u.email }}" disabled style="opacity:.6"></div>
+      <label class="check mt-3"><input type="checkbox" name="notify_new_listings" {{ 'checked' if u.notify_new_listings }}> Email me when new hot deals are scored</label>
+      <div class="mt-4"><button class="btn btn-primary" type="submit">Save profile</button></div>
+    </form>
+  </div>
+
+  {# ---- Password ---- #}
+  <div class="card card-pad mb-4">
+    <h3 class="section-title">Change password</h3>
+    <form method="post" action="/settings">
+      <input type="hidden" name="action" value="password">
+      <div class="field"><label>Current password</label><input type="password" name="current_password" autocomplete="current-password"></div>
+      <div class="field"><label>New password</label><input type="password" name="new_password" autocomplete="new-password"></div>
+      <div class="mt-4"><button class="btn" type="submit">Update password</button></div>
+    </form>
+  </div>
+
+  {# ---- Appearance ---- #}
+  <div class="card card-pad">
+    <h3 class="section-title">Appearance</h3>
+    <div class="row-flex" style="justify-content:space-between">
+      <div><div style="font-weight:500">Theme</div><div class="muted" style="font-size:var(--t-12)">Toggle between light and dark.</div></div>
+      <button class="btn btn-sm" onclick="toggleTheme()" type="button">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg> Toggle theme
+      </button>
+    </div>
+    {% if u.is_admin %}
+    <div class="row-flex mt-4" style="justify-content:space-between;border-top:1px solid var(--border);padding-top:var(--s-3)">
+      <div><div style="font-weight:500">Admin</div><div class="muted" style="font-size:var(--t-12)">Manage team members and roles.</div></div>
+      <a class="btn btn-sm" href="/admin/users">Open admin →</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

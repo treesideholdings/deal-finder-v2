@@ -1,0 +1,33 @@
+{% extends 'base_mobile.html' %}
+{% from '_macros.html' import score_pill, aging_badge %}
+{% block title %}Pipeline · Treeside Field{% endblock %}
+{% block mtitle %}Pipeline{% endblock %}
+
+{% block content %}
+{% for s in PIPELINE_STAGES %}
+  {% set sum = (summary|selectattr('stage','equalto',s)|first) %}
+  {% set col = cards.get(s, []) %}
+  <div style="margin-bottom:var(--s-4)">
+    <div class="row-flex" style="justify-content:space-between;margin-bottom:var(--s-2)">
+      <span class="stage-badge stage-{{ s }}">{{ STAGE_LABELS[s] }}</span>
+      <span class="muted" style="font-size:var(--t-12)">{{ col|length }} · {{ (sum.spread if sum else 0)|money_k }}</span>
+    </div>
+    {% if col %}
+    <div class="m-list">
+      {% for l in col %}
+        <a class="m-card" href="/m/deal/{{ l.id }}">
+          <img src="{{ (l.photos or ['https://picsum.photos/seed/'~l.id~'/200/160'])[0] }}" alt="" loading="lazy">
+          <div class="body">
+            <div class="row-flex" style="justify-content:space-between;gap:var(--s-2)">{{ score_pill(l.deal_score) }}{{ aging_badge(l.stage_changed_at) }}</div>
+            <div class="addr" style="margin-top:4px">{{ l.address_full or 'Address pending' }}</div>
+            <div class="sub"><span class="mono">{{ l.price|money_k }}</span><span>spread {{ l.spread|money_k if l.spread is not none else '—' }}</span></div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+    {% else %}
+      <div class="muted" style="font-size:var(--t-12);padding:var(--s-2) 0">Empty</div>
+    {% endif %}
+  </div>
+{% endfor %}
+{% endblock %}

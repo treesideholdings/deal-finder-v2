@@ -1,0 +1,20 @@
+{% from '_macros.html' import score_pill, stage_menu, star, spread_val, initials_badge %}
+<tr class="row" hx-get="/deals/{{ l.id }}/drawer" hx-target="#drawer-host" hx-swap="innerHTML" data-id="{{ l.id }}">
+  <td class="sticky-1" style="left:0">{{ score_pill(l.deal_score) }}</td>
+  <td class="sticky-2 addr-cell" style="left:64px" title="{{ l.address_full }}">
+    <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis">{{ l.address_full or 'Address pending' }}</div>
+    <div class="muted" style="font-size:var(--t-12)">{{ l.city }}, {{ l.state }}</div>
+  </td>
+  <td class="num sticky-2" style="left:304px">{{ l.price|money_k }}</td>
+  <td class="num">{{ l.arv|money_k }}</td>
+  <td class="num">{{ l.est_repair_cost|money_k }}</td>
+  <td class="num">{{ spread_val(l.spread) }}</td>
+  <td class="num">{{ '✓' if l.meets_70 else '·' }}</td>
+  <td>{{ l.property_type or '—' }}</td>
+  <td class="num">{{ (l.beds|int) if l.beds else '—' }}/{{ (l.baths) if l.baths else '—' }}</td>
+  <td class="num">{{ '{:,}'.format(l.sqft) if l.sqft else '—' }}</td>
+  <td onclick="event.stopPropagation()"><span class="stage-host">{{ stage_menu(l.id, l.stage) }}</span></td>
+  <td>{% if l.lister_name %}{{ initials_badge(l.lister_name) }}{% else %}—{% endif %}</td>
+  <td class="muted" style="font-size:var(--t-12)">{{ l.posted_at|ago }}</td>
+  <td onclick="event.stopPropagation()">{{ star(l.id, l.id in saved) }}</td>
+</tr>

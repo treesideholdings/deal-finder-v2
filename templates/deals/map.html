@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Deals map · {{ BRAND }}{% endblock %}
+{% block page_title %}Deals{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/css/leaflet.css">
+<link rel="stylesheet" href="/static/css/MarkerCluster.css">
+<link rel="stylesheet" href="/static/css/MarkerCluster.Default.css">
+{% endblock %}
+
+{% block content %}
+<div x-data="{filtersOpen: {{ 'false' if rail_collapsed else 'true' }}}">
+  <div class="deals-toolbar">
+    <div class="sub-tabs">
+      <a class="sub-tab" href="/deals">Browse</a>
+      <a class="sub-tab active" href="/deals?view=map">Map</a>
+      <a class="sub-tab" href="/deals/new">+ Add</a>
+    </div>
+    <button class="btn btn-sm" @click="filtersOpen=!filtersOpen">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18M7 12h10M10 20h4"/></svg>
+      <span x-text="filtersOpen ? 'Hide filters' : 'Filters'"></span>
+    </button>
+    <div class="spacer" style="flex:1"></div>
+    <span class="muted" style="font-size:var(--t-12)">{{ points|length }} mapped deals</span>
+  </div>
+
+  {% if chips %}
+  <div class="chips">
+    {% for c in chips %}<span class="chip">{{ c.label }}: {{ c.value }}</span>{% endfor %}
+    <a class="chip" style="background:var(--surface-2);color:var(--text-2)" href="/deals?view=map">Clear all</a>
+  </div>
+  {% endif %}
+
+  <div class="deals-layout" :class="filtersOpen ? '' : 'collapsed'">
+    <div x-show="filtersOpen" x-cloak>{% include 'deals/_filters.html' %}</div>
+    <div>
+      <div id="map" style="height:calc(100vh - 220px);min-height:420px;border:1px solid var(--border);border-radius:var(--r-card);overflow:hidden"></div>
+      <div class="row-flex mt-3 gap-3" style="font-size:var(--t-12);color:var(--text-2)">
+        <span class="row-flex" style="gap:6px"><span style="width:12px;height:12px;border-radius:50%;background:#c0392b;display:inline-block"></span>≥85</span>
+        <span class="row-flex" style="gap:6px"><span style="width:12px;height:12px;border-radius:50%;background:#3f6b4e;display:inline-block"></span>70–84</span>
+        <span class="row-flex" style="gap:6px"><span style="width:12px;height:12px;border-radius:50%;background:#c08a3e;display:inline-block"></span>40–69</span>
+        <span class="row-flex" style="gap:6px"><span style="width:12px;height:12px;border-radius:50%;background:#8a8a82;display:inline-block"></span>&lt;40</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/leaflet.min.js"></script>
+<script src="/static/js/leaflet.markercluster.js"></script>
+<script>
+(function () {
+  var POINTS = {{ points|tojson }};
+  function color(s) { return s >= 85 ? '#c0392b' : s >= 70 ? '#3f6b4e' : s >= 40 ? '#c08a3e' : '#8a8a82'; }
+  function money(n) { return n == null ? '—' : '$' + Math.round(n).toLocaleString(); }
+
+  function init() {
+    if (!window.L || !document.getElementById('map')) return;
+    var map = L.map('map', { scrollWheelZoom: true }).setView([39.95, -75.16], 9);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    var cluster = L.markerClusterGroup({ maxClusterRadius: 48 });
+    var bounds = [];
+    POINTS.forEach(function (p) {
+      if (p.lat == null || p.lng == null) return;
+      var m = L.circleMarker([p.lat, p.lng], {
+        radius: 8, color: '#fff', weight: 1.5, fillColor: color(p.score), fillOpacity: 0.92
+      });
+      var html = '<div style="font-family:inherit;min-width:170px">' +
+        '<div style="font-weight:700;margin-bottom:2px">' + (p.address || 'Address pending') + '</div>' +
+        '<div style="display:flex;gap:10px;font-size:12px;color:#555;margin-bottom:6px">' +
+        '<span>Score ' + Math.round(p.score) + '</span><span>' + money(p.price) + '</span>' +
+        '<span>spread ' + money(p.spread) + '</span></div>' +
+        '<button onclick="window.openDealDrawer(' + p.id + ')" style="cursor:pointer;border:1px solid #ccc;border-radius:6px;padding:4px 10px;background:#3f6b4e;color:#fff;font-weight:600">Open deal</button></div>';
+      m.bindPopup(html);
+      cluster.addLayer(m);
+      bounds.push([p.lat, p.lng]);
+    });
+    map.addLayer(cluster);
+    if (bounds.length) map.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 });
+  }
+
+  window.openDealDrawer = function (id) {
+    if (window.htmx) window.htmx.ajax('GET', '/deals/' + id + '/drawer', { target: '#drawer-host', swap: 'innerHTML' });
+  };
+
+  if (document.readyState !== 'loading') init();
+  else document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+{% endblock %}

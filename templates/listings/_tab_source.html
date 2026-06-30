@@ -1,0 +1,14 @@
+<h4 class="section-title">Source</h4>
+<div class="field-grid mb-4">
+  <div class="kv"><div class="k">Source</div><div class="v" style="text-transform:capitalize">{{ (l.source_kind or l.source or 'manual')|replace('_',' ') }}</div></div>
+  {% if l.group_name %}<div class="kv"><div class="k">Group</div><div class="v">{{ l.group_name }}</div></div>{% endif %}
+  <div class="kv"><div class="k">Posted</div><div class="v">{{ l.posted_at|ago if l.posted_at else '—' }}</div></div>
+  {% if l.post_url %}<div class="kv"><div class="k">Original post</div><div class="v"><a href="{{ l.post_url }}" target="_blank" rel="noopener">Open ↗</a></div></div>{% endif %}
+</div>
+
+{% if l.raw_text %}
+  <h4 class="section-title">Captured post text</h4>
+  <pre style="white-space:pre-wrap;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r);padding:var(--s-3);font-family:var(--font-mono);font-size:var(--t-12);line-height:1.6;color:var(--text-2)">{{ l.raw_text }}</pre>
+{% else %}
+  <div class="muted">No captured source text for this listing.</div>
+{% endif %}

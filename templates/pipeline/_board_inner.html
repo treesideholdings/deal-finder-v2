@@ -1,0 +1,25 @@
+{% from '_macros.html' import spread_val %}
+<div class="kanban">
+  {% for s in PIPELINE_STAGES %}
+    {% set sum = summary.get(s) %}
+    {% set col = cards.get(s, []) %}
+    {% set count = sum.count if sum else col|length %}
+    {% set wip = sum.wip if sum else 99 %}
+    {% set over = wip < 99 and count > wip %}
+    <div class="kcol">
+      <div class="kcol-head">
+        <div class="name">
+          <span class="stage-badge stage-{{ s }}">{{ STAGE_LABELS[s] }}</span>
+          <span class="muted" style="font-weight:600">{{ count }}</span>
+        </div>
+        <div class="meta">
+          <span>{{ (sum.spread if sum else 0)|money_k }} spread</span>
+          {% if wip < 99 %}<span class="{{ 'wip-over' if over else '' }}">WIP {{ count }}/{{ wip }}</span>{% endif %}
+        </div>
+      </div>
+      <div class="kcol-body" data-stage="{{ s }}">
+        {% for d in col %}{% include 'pipeline/_card.html' %}{% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+</div>

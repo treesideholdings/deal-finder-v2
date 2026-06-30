@@ -1,0 +1,48 @@
+{% from '_macros.html' import initials_badge %}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4)">
+  {# ---- Notes ---- #}
+  <div>
+    <h4 class="section-title">Notes</h4>
+    <form hx-post="/api/listing/{{ l.id }}/note" hx-target="#tab-body" hx-swap="innerHTML"
+          class="mb-3" hx-on::after-request="this.reset()">
+      <textarea name="note" rows="2" placeholder="Add a note… (saved to the timeline)" style="width:100%;resize:vertical"></textarea>
+      <button class="btn btn-sm btn-primary mt-3" type="submit">Add note</button>
+    </form>
+    {% set notes = events|selectattr('kind','equalto','note')|list %}
+    {% if notes %}
+      {% for e in notes %}
+        <div class="kv">
+          <div class="v" style="font-weight:500;font-size:var(--t-14);white-space:pre-wrap">{{ e.summary }}</div>
+          <div class="muted" style="font-size:var(--t-12)">{{ e.user_name or 'System' }} · {{ e.created_at|ago }}</div>
+        </div>
+      {% endfor %}
+    {% else %}<div class="muted">No notes yet.</div>{% endif %}
+  </div>
+
+  {# ---- Tasks ---- #}
+  <div>
+    <h4 class="section-title">Tasks</h4>
+    <form hx-post="/api/listing/{{ l.id }}/task" hx-target="#tab-body" hx-swap="innerHTML"
+          class="mb-3" hx-on::after-request="this.reset()">
+      <input type="text" name="title" placeholder="New task…" style="width:100%" required>
+      <div class="row-flex mt-3 gap-2">
+        <select name="assignee_id" style="flex:1">
+          <option value="">Unassigned</option>
+          {% for u in users %}<option value="{{ u.id }}">{{ u.full_name }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-sm btn-primary" type="submit">Add</button>
+      </div>
+    </form>
+    {% if tasks %}
+      {% for t in tasks %}
+        <label class="row-flex" style="gap:var(--s-2);padding:var(--s-2) 0;border-bottom:1px solid var(--border);cursor:pointer">
+          <input type="checkbox" hx-post="/api/task/{{ t.id }}/toggle" hx-swap="none" {{ 'checked' if t.status=='done' }} style="width:auto">
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:500;font-size:var(--t-14);{{ 'text-decoration:line-through;color:var(--text-3)' if t.status=='done' }}">{{ t.title }}</div>
+            <div class="muted" style="font-size:var(--t-12)">{% if t.assignee_name %}{{ t.assignee_name }}{% else %}Unassigned{% endif %}{% if t.due_date %} · due {{ t.due_date }}{% endif %}</div>
+          </div>
+        </label>
+      {% endfor %}
+    {% else %}<div class="muted">No tasks yet.</div>{% endif %}
+  </div>
+</div>

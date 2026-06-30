@@ -1,0 +1,35 @@
+{% from '_macros.html' import spread_val %}
+<div class="row-flex mb-4" style="justify-content:space-between">
+  <h4 class="section-title" style="margin:0">Valuation &amp; comps</h4>
+  <button class="btn btn-sm btn-primary" hx-post="/api/listing/{{ l.id }}/valuation" hx-target="#tab-body" hx-swap="innerHTML">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M21 3v6h-6"/></svg>
+    {{ 'Refresh' if val else 'Pull' }} Zillow
+  </button>
+</div>
+
+{% if val %}
+  <div class="field-grid mb-4">
+    <div class="kv"><div class="k">Zestimate</div><div class="v mono">{{ val.zestimate|money }}</div></div>
+    {% if val.rent_zestimate %}<div class="kv"><div class="k">Rent zestimate</div><div class="v mono">{{ val.rent_zestimate|money }}/mo</div></div>{% endif %}
+    <div class="kv"><div class="k">Our ARV</div><div class="v mono">{{ l.arv|money }}</div></div>
+    <div class="kv"><div class="k">Δ vs ARV</div><div class="v mono">{{ spread_val((val.zestimate or 0) - (l.arv or 0)) }}</div></div>
+    <div class="kv"><div class="k">Pulled</div><div class="v">{{ val.fetched_at|ago }}</div></div>
+  </div>
+
+  {% if val.comps %}
+    <h4 class="section-title">Comparable sales</h4>
+    <table class="tbl"><thead><tr><th>Comparable</th><th class="num">Price</th></tr></thead>
+      <tbody>
+        {% for c in val.comps %}
+          <tr><td>{{ c.address }}</td><td class="num mono">{{ c.price|money }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+{% else %}
+  <div class="empty">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+    <div style="font-weight:600;color:var(--text-2)">No valuation pulled yet</div>
+    <div style="margin-top:4px">Pull a Zillow zestimate to compare against your ARV estimate.</div>
+  </div>
+{% endif %}

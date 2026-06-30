@@ -1,0 +1,18 @@
+{# inline-editable field value (Overview tab). Click to edit, blur to save. #}
+{% set numeric = field in ['price','arv','est_repair_cost','beds','baths','sqft','year_built'] %}
+{% set raw = l[field] %}
+<span class="v edit field-val" x-data="{editing:false}"
+      @click="editing=true; $nextTick(()=>$refs.inp && $refs.inp.focus())">
+  <span x-show="!editing" class="{{ 'mono' if numeric else '' }}">
+    {%- if field in ['price','arv','est_repair_cost'] -%}{{ raw|money }}
+    {%- elif raw is not none and raw != '' -%}{{ raw }}
+    {%- else -%}<span class="muted">— add</span>{%- endif -%}
+  </span>
+  <input x-show="editing" x-cloak x-ref="inp" type="{{ 'number' if numeric else 'text' }}"
+         value="{{ raw if raw is not none else '' }}"
+         hx-post="/api/listing/{{ l.id }}/field" hx-trigger="blur, keydown[key=='Enter']"
+         hx-vals='{"field":"{{ field }}"}' name="value"
+         hx-target="closest .field-val" hx-swap="outerHTML"
+         @keydown.escape="editing=false"
+         style="width:140px;padding:2px 6px;font-size:var(--t-14)">
+</span>

@@ -1,0 +1,17 @@
+{% from '_macros.html' import score_pill %}
+{% if not q %}
+  <div style="padding:var(--s-4);color:var(--text-3);font-size:var(--t-12)">Type to search across all deals.</div>
+{% elif results %}
+  {% for r in results %}
+    <a class="cmdk-item" href="/deals/{{ r.id }}">
+      {{ score_pill(r.deal_score) }}
+      <div style="min-width:0;flex:1">
+        <div class="name" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.address_full or 'Address pending' }}</div>
+        <div class="sub muted" style="font-size:var(--t-12)">{{ r.city }}, {{ r.state }} · {{ r.price|money_k }}{% if r.lister_name %} · {{ r.lister_name }}{% endif %}</div>
+      </div>
+      <kbd>↵</kbd>
+    </a>
+  {% endfor %}
+{% else %}
+  <div style="padding:var(--s-4);color:var(--text-3);font-size:var(--t-12)">No matches for "{{ q }}".</div>
+{% endif %}

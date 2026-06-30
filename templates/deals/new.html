@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Add deal · {{ BRAND }}{% endblock %}
+{% block page_title %}Add a deal{% endblock %}
+{% block content %}
+<div class="page-wrap" style="max-width:720px">
+  <div class="sub-tabs mb-4">
+    <a class="sub-tab" href="/deals">Browse</a>
+    <a class="sub-tab" href="/deals?view=map">Map</a>
+    <a class="sub-tab active" href="/deals/new">+ Add</a>
+  </div>
+  <form method="post" class="card card-pad">
+    <h3 class="section-title">Property</h3>
+    <div class="field"><label>Street address</label><input type="text" name="address_full" required placeholder="1200 Wharton St, Philadelphia, PA 19146"></div>
+    <div class="field-grid">
+      <div class="field"><label>City</label><input type="text" name="city"></div>
+      <div class="field"><label>State</label><input type="text" name="state" maxlength="2" placeholder="PA"></div>
+      <div class="field"><label>Zip</label><input type="text" name="zip"></div>
+      <div class="field"><label>Property type</label>
+        <select name="property_type"><option value="">—</option>
+          {% for p in ptypes %}<option>{{ p }}</option>{% endfor %}
+          <option>Row/Townhouse</option><option>Single Family</option><option>Duplex</option></select></div>
+    </div>
+    <div class="divider"></div>
+    <h3 class="section-title">Economics</h3>
+    <div class="field-grid">
+      <div class="field"><label>Asking price ($)</label><input type="number" name="price"></div>
+      <div class="field"><label>ARV ($)</label><input type="number" name="arv"></div>
+      <div class="field"><label>Est. repair cost ($)</label><input type="number" name="est_repair_cost"></div>
+      <div class="field"><label>Contact phone</label><input type="text" name="contact_phone"></div>
+    </div>
+    <div class="field-grid">
+      <div class="field"><label>Beds</label><input type="number" name="beds" step="0.5"></div>
+      <div class="field"><label>Baths</label><input type="number" name="baths" step="0.5"></div>
+      <div class="field"><label>Sqft</label><input type="number" name="sqft"></div>
+    </div>
+    <div class="field"><label>Description</label><textarea name="description" rows="3"></textarea></div>
+    <div class="row-flex mt-3"><button class="btn btn-primary">Add deal</button><a class="btn btn-ghost" href="/deals">Cancel</a></div>
+    <div class="muted mt-3" style="font-size:var(--t-12)">Score, spread, and the 70% check are computed automatically on save.</div>
+  </form>
+</div>
+{% endblock %}

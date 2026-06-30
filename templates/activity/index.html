@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import empty_state %}
+{% block title %}Activity · {{ BRAND }}{% endblock %}
+{% block page_title %}Activity{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <div class="view-tabs">
+    {% for k in kinds %}
+      <a class="view-tab {{ 'active' if active_kind==k }}" href="/activity{{ '' if k=='all' else '?kind='~k }}">{{ k|replace('_',' ')|title }}</a>
+    {% endfor %}
+  </div>
+
+  {% set has = notifs or events %}
+  {% if has %}
+    <div class="card">
+      {# notifications first #}
+      {% for n in notifs %}
+        <a class="row-flex" href="{{ n.link or '#' }}"
+           style="gap:var(--s-3);align-items:flex-start;padding:var(--s-3) var(--s-4);border-bottom:1px solid var(--border)">
+          <span class="tag" style="text-transform:capitalize;flex-shrink:0">{{ (n.kind or 'note')|replace('_',' ') }}</span>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:500;font-size:var(--t-14)">{{ n.body }}</div>
+            <div class="muted" style="font-size:var(--t-12)">{{ n.created_at|ago }}</div>
+          </div>
+          {% if not n.read_at %}<span style="width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:6px"></span>{% endif %}
+        </a>
+      {% endfor %}
+      {# audit events #}
+      {% for e in events %}
+        <a class="row-flex" href="{{ ('/deals/' ~ e.listing_id) if e.listing_id else '#' }}"
+           style="gap:var(--s-3);align-items:flex-start;padding:var(--s-3) var(--s-4);border-bottom:1px solid var(--border)">
+          <span class="tag" style="text-transform:capitalize;flex-shrink:0">{{ e.kind|replace('_',' ') }}</span>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:500;font-size:var(--t-14)">{{ e.summary }}</div>
+            <div class="muted" style="font-size:var(--t-12)">{{ e.user_name or 'System' }}{% if e.address_full %} · {{ e.address_full }}{% endif %} · {{ e.created_at|ago }}</div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    {{ empty_state('Nothing here yet', 'Activity and notifications will appear as the team works deals.') }}
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import empty_state %}
+{% block title %}Saved · {{ BRAND }}{% endblock %}
+{% block page_title %}Saved{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <div class="row-flex mb-4" style="justify-content:space-between">
+    <div class="muted">{{ total }} starred deal{{ 's' if total != 1 }}</div>
+    <a class="btn btn-sm" href="/deals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg> Browse all deals</a>
+  </div>
+
+  {% if rows %}
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr>
+        <th class="sticky-1" style="left:0">Score</th>
+        <th class="sticky-2" style="left:64px">Address</th>
+        <th class="num sticky-2" style="left:304px">Price</th>
+        <th class="num">ARV</th><th class="num">Repairs</th><th class="num">Spread</th>
+        <th class="num">70%</th><th>Type</th><th class="num">Bd/Ba</th><th class="num">Sqft</th>
+        <th>Stage</th><th>Lister</th><th>Posted</th><th></th>
+      </tr></thead>
+      <tbody>{% for l in rows %}{% include 'deals/_row.html' %}{% endfor %}</tbody>
+    </table>
+  </div>
+  {% else %}
+    {{ empty_state('No saved deals yet', 'Star a deal from the browse table or a listing page and it will show up here.') }}
+  {% endif %}
+</div>
+{% endblock %}

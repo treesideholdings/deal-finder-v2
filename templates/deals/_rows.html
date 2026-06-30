@@ -1,0 +1,6 @@
+{% from '_macros.html' import empty_state %}
+{% if rows %}
+  {% for l in rows %}{% include 'deals/_row.html' %}{% endfor %}
+{% else %}
+  <tr><td colspan="14">{{ empty_state('No deals match these filters', 'Try widening your price or score range.') }}</td></tr>
+{% endif %}

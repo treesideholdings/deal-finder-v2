@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" {% if theme %}data-theme="{{ theme }}"{% endif %}>
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account · {{ BRAND }}</title>
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/tokens.css"><link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<div class="auth-wrap">
+  <form class="auth-card" method="post">
+    <div class="logo"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3 L26 12 H20 L26 18 H21 L27 24 H5 L11 18 H6 L12 12 H6 Z" fill="currentColor"/><rect x="14.4" y="23" width="3.2" height="6" rx="1" fill="currentColor"/></svg> Treeside</div>
+    <div class="auth-sub">Create your account</div>
+    {% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}{% endwith %}
+    <div class="field"><label>Full name</label><input type="text" name="full_name" autofocus></div>
+    <div class="field"><label>Email</label><input type="email" name="email" required></div>
+    <div class="field"><label>Password</label><input type="password" name="password" required></div>
+    <button class="btn btn-primary" style="width:100%">Create account</button>
+    <div style="margin-top:var(--s-3);font-size:var(--t-12)"><a class="muted" href="/login">Back to sign in</a></div>
+  </form>
+</div>
+</body></html>

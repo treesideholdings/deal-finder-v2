@@ -1,0 +1,57 @@
+{# Collapsible filter sidebar. Submits the whole form on change via HTMX. #}
+<form class="filters" id="filter-form"
+      hx-get="/deals/rows" hx-target="#deal-rows" hx-swap="innerHTML"
+      hx-trigger="change, keyup[key=='Enter'] from:input delay:200ms"
+      hx-include="this">
+  <input type="hidden" name="status" value="live">
+  <input type="hidden" name="sort" value="{{ sort }}">
+
+  <div class="row-flex mb-3" style="justify-content:space-between">
+    <strong style="font-size:var(--t-12);text-transform:uppercase;letter-spacing:.05em;color:var(--text-3)">Filters</strong>
+    <a class="muted" style="font-size:var(--t-12);cursor:pointer" href="/deals">Reset</a>
+  </div>
+
+  <div class="filter-group">
+    <h4>Location</h4>
+    <div class="field"><label>City</label>
+      <select name="city"><option value="">Any</option>{% for c in cities %}<option {{ 'selected' if filters.city==c }}>{{ c }}</option>{% endfor %}</select></div>
+    <div class="field"><label>State</label>
+      <select name="state"><option value="">Any</option>{% for s in states %}<option {{ 'selected' if filters.state==s }}>{{ s }}</option>{% endfor %}</select></div>
+  </div>
+
+  <div class="filter-group">
+    <h4>Money</h4>
+    <div class="field"><label>Price</label>
+      <div class="range-2"><input type="number" name="min_price" placeholder="min" value="{{ filters.min_price or '' }}"><input type="number" name="max_price" placeholder="max" value="{{ filters.max_price or '' }}"></div></div>
+    <div class="field"><label>Min spread ($)</label><input type="number" name="min_spread" placeholder="e.g. 40000" value="{{ filters.min_spread or '' }}"></div>
+  </div>
+
+  <div class="filter-group">
+    <h4>Quality</h4>
+    <div class="field"><label>Min score</label><input type="number" name="min_score" placeholder="0–100" value="{{ filters.min_score or '' }}"></div>
+    <label class="check"><input type="checkbox" name="meets_70" value="1" {{ 'checked' if filters.meets_70 }}> Meets 70% rule</label>
+    <label class="check mt-3"><input type="checkbox" name="unreviewed" value="1" {{ 'checked' if filters.unreviewed }}> Unreviewed only</label>
+  </div>
+
+  <div class="filter-group">
+    <h4>Source</h4>
+    <div class="field"><label>Kind</label>
+      <select name="source_kind"><option value="">Any</option>
+        <option value="facebook_group" {{ 'selected' if filters.source_kind=='facebook_group' }}>Facebook group</option>
+        <option value="manual" {{ 'selected' if filters.source_kind=='manual' }}>Manual</option></select></div>
+    <div class="field"><label>Property type</label>
+      <select name="property_type"><option value="">Any</option>{% for p in ptypes %}<option {{ 'selected' if filters.property_type==p }}>{{ p }}</option>{% endfor %}</select></div>
+  </div>
+
+  <div class="filter-group" style="margin-bottom:0">
+    <h4>Status</h4>
+    <div class="field"><label>Stage</label>
+      <select name="stage"><option value="">Any</option>
+        <option value="__none__" {{ 'selected' if filters.stage=='__none__' }}>Unreviewed</option>
+        {% for s in ALL_STAGES %}<option value="{{ s }}" {{ 'selected' if filters.stage==s }}>{{ STAGE_LABELS[s] }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Tag</label>
+      <select name="tag"><option value="">Any</option>{% for t in all_tags %}<option {{ 'selected' if filters.tag==t }}>{{ t }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Assigned to</label>
+      <select name="assigned_to"><option value="">Anyone</option>{% for u in users %}<option value="{{ u.id }}" {{ 'selected' if filters.assigned_to|string==u.id|string }}>{{ u.full_name }}</option>{% endfor %}</select></div>
+  </div>
+</form>

@@ -1,0 +1,55 @@
+/* Treeside Deal Finder — mobile field app (/m/) */
+.m-app { max-width: 520px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+  background: var(--bg); padding-bottom: 64px; }
+.m-top { height: 52px; display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-4);
+  border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 20; }
+.m-top .logo { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.m-top .logo svg { width: 24px; height: 24px; color: var(--accent); }
+.m-top .spacer { flex: 1; }
+
+.m-body { flex: 1; padding: var(--s-4); }
+
+/* bottom tab bar */
+.m-tabs { position: fixed; bottom: 0; left: 0; right: 0; height: 64px; background: var(--surface); border-top: 1px solid var(--border);
+  display: flex; z-index: 30; max-width: 520px; margin: 0 auto; }
+.m-tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  color: var(--text-3); font-size: 11px; font-weight: 500; }
+.m-tab svg { width: 22px; height: 22px; }
+.m-tab.active { color: var(--accent-strong); }
+
+/* swipe card stack */
+.feed-stack { position: relative; height: calc(100dvh - 52px - 64px - 32px); }
+.swipe-card { position: absolute; inset: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card);
+  overflow: hidden; box-shadow: var(--shadow-2); display: flex; flex-direction: column; touch-action: pan-y; will-change: transform; }
+.swipe-card .photo { width: 100%; height: 46%; object-fit: cover; background: var(--surface-3); }
+.swipe-card .card-body { padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-2); flex: 1; }
+.swipe-card .addr { font-size: var(--t-20); font-weight: 700; letter-spacing: -.01em; }
+.swipe-card .loc { color: var(--text-3); font-size: var(--t-14); }
+.swipe-card .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-2); margin: var(--s-2) 0; }
+.swipe-card .nums .cell { background: var(--surface-2); border-radius: var(--r); padding: var(--s-2); text-align: center; }
+.swipe-card .nums .cell .k { font-size: 11px; color: var(--text-3); text-transform: uppercase; }
+.swipe-card .nums .cell .v { font-family: var(--font-mono); font-weight: 600; font-size: var(--t-16); margin-top: 2px; }
+.swipe-card .score-corner { position: absolute; top: var(--s-3); right: var(--s-3); }
+.call-cta { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: var(--s-2);
+  background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: var(--t-16); padding: 14px; border-radius: var(--r); }
+.swipe-hint { position: absolute; top: 40%; padding: 8px 16px; border-radius: var(--r); font-weight: 800; font-size: var(--t-20);
+  border: 3px solid; opacity: 0; pointer-events: none; transition: opacity .1s; }
+.swipe-hint.like { right: 18px; color: var(--accent); border-color: var(--accent); transform: rotate(12deg); }
+.swipe-hint.pass { left: 18px; color: var(--danger); border-color: var(--danger); transform: rotate(-12deg); }
+
+.m-actions { display: flex; gap: var(--s-4); justify-content: center; margin-top: var(--s-3); }
+.m-act-btn { width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface);
+  display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-1); cursor: pointer; }
+.m-act-btn svg { width: 24px; height: 24px; }
+.m-act-btn.pass { color: var(--danger); } .m-act-btn.like { color: var(--accent); }
+
+/* mobile list cards */
+.m-list { display: flex; flex-direction: column; gap: var(--s-3); }
+.m-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: var(--s-3); display: flex; gap: var(--s-3); }
+.m-card img { width: 72px; height: 64px; border-radius: var(--r); object-fit: cover; flex: none; background: var(--surface-3); }
+.m-card .body { min-width: 0; flex: 1; }
+.m-card .addr { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-card .sub { font-size: var(--t-12); color: var(--text-3); margin-top: 2px; display: flex; gap: var(--s-3); }
+
+.m-detail .hero { width: 100%; height: 240px; object-fit: cover; border-radius: var(--r-card); background: var(--surface-3); }
+.m-empty { text-align: center; color: var(--text-3); padding: var(--s-10) var(--s-4); }

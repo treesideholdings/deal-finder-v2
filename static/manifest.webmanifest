@@ -1,0 +1,14 @@
+{
+  "name": "Treeside Deal Finder",
+  "short_name": "Treeside",
+  "description": "Off-market real-estate deal finder for the field.",
+  "start_url": "/m/",
+  "scope": "/m/",
+  "display": "standalone",
+  "background_color": "#1a1614",
+  "theme_color": "#3f6b4e",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "/static/img/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

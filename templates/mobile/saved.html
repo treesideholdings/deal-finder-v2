@@ -1,0 +1,23 @@
+{% extends 'base_mobile.html' %}
+{% from '_macros.html' import score_pill %}
+{% block title %}Saved · Treeside Field{% endblock %}
+{% block mtitle %}Saved{% endblock %}
+
+{% block content %}
+{% if rows %}
+<div class="m-list">
+  {% for l in rows %}
+    <a class="m-card" href="/m/deal/{{ l.id }}">
+      <img src="{{ (l.photos or ['https://picsum.photos/seed/'~l.id~'/200/160'])[0] }}" alt="" loading="lazy">
+      <div class="body">
+        <div class="row-flex" style="justify-content:space-between;gap:var(--s-2)">{{ score_pill(l.deal_score) }}<span class="stage-badge stage-{{ l.stage or 'none' }}">{{ STAGE_LABELS[l.stage] if l.stage else 'New' }}</span></div>
+        <div class="addr" style="margin-top:4px">{{ l.address_full or 'Address pending' }}</div>
+        <div class="sub"><span>{{ l.city }}, {{ l.state }}</span><span class="mono">{{ l.price|money_k }}</span></div>
+      </div>
+    </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="m-empty">No saved deals.<br>Star deals to find them here.</div>
+{% endif %}
+{% endblock %}

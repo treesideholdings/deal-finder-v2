@@ -1,0 +1,114 @@
+/* Treeside Deal Finder — design tokens
+   Hunter-investor / off-market real estate. Warm neutrals, moss + amber + terracotta.
+   Light = ivory paper; Dark = deep walnut. Cookie-driven theme override. */
+
+:root {
+  /* ---- brand ramps ---- */
+  --moss-50:  #eef3ef;  --moss-300: #7ba187;  --moss-500: #3f6b4e;  --moss-600: #335a40; --moss-700: #28482f;
+  --amber-50: #f7efe1;  --amber-300:#d8af6f;  --amber-500: #c08a3e;  --amber-600: #a5742f;
+  --terra-50: #f6e6df;  --terra-400:#cd7857;  --terra-500: #b85a3a;  --terra-600: #9d4a2e;
+  --fire-500: #c4452e;  --fire-600:#a83823;
+
+  /* ---- light surfaces (ivory) ---- */
+  --bg:        #fbf8f3;
+  --surface:   #ffffff;
+  --surface-2: #f4efe6;
+  --surface-3: #ece5d8;
+  --border:    #e2d9c9;
+  --border-strong: #cdbfa8;
+  --text:      #221d18;
+  --text-2:    #5b5145;
+  --text-3:    #8a7e6c;
+  --accent:    var(--moss-500);
+  --accent-strong: var(--moss-600);
+  --accent-soft:   var(--moss-50);
+  --deal:      var(--amber-500);
+  --deal-soft: var(--amber-50);
+  --danger:    var(--terra-500);
+  --danger-soft: var(--terra-50);
+  --on-accent: #fbf8f3;
+
+  /* score tiers */
+  --tier-fire: #c4452e;  --tier-fire-bg: #f6e0da;
+  --tier-moss: #3f6b4e;  --tier-moss-bg: #e3eee6;
+  --tier-amber:#a5742f;  --tier-amber-bg:#f4ead6;
+  --tier-gray: #8a7e6c;  --tier-gray-bg: #ece5d8;
+
+  /* days-in-stage aging */
+  --age-ok:   #3f6b4e;
+  --age-warn: #c08a3e;
+  --age-bad:  #b85a3a;
+
+  /* ---- type ---- */
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --t-12: 0.75rem; --t-14: 0.875rem; --t-16: 1rem; --t-20: 1.25rem; --t-28: 1.75rem;
+
+  /* ---- shape ---- */
+  --r-sm: 4px; --r: 6px; --r-card: 10px; --r-pill: 999px;
+  --row-h: 32px;
+
+  /* ---- spacing scale ---- */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px;
+
+  /* ---- elevation (subtle) ---- */
+  --shadow-1: 0 1px 2px rgba(34,29,24,.06);
+  --shadow-2: 0 4px 16px rgba(34,29,24,.10);
+  --shadow-drawer: -8px 0 28px rgba(34,29,24,.16);
+
+  /* layout */
+  --rail-w: 240px;
+  --rail-w-collapsed: 64px;
+  --topbar-h: 56px;
+  --drawer-w: 480px;
+
+  --ease: cubic-bezier(.4,0,.2,1);
+  --ease-out: cubic-bezier(.16,1,.3,1);
+}
+
+:root[data-theme="dark"] {
+  --bg:        #1a1614;
+  --surface:   #221d1a;
+  --surface-2: #2a2421;
+  --surface-3: #332c28;
+  --border:    #38312c;
+  --border-strong: #4a4039;
+  --text:      #f3ece2;
+  --text-2:    #c2b6a6;
+  --text-3:    #8d8173;
+  --accent:    #6fae84;
+  --accent-strong: #84c098;
+  --accent-soft:   #21302a;
+  --deal:      #d8af6f;
+  --deal-soft: #322a1d;
+  --danger:    #d6795a;
+  --danger-soft: #3a241c;
+  --on-accent: #14110f;
+
+  --tier-fire: #e57050;  --tier-fire-bg: #3a221c;
+  --tier-moss: #6fae84;  --tier-moss-bg: #21302a;
+  --tier-amber:#d8af6f;  --tier-amber-bg:#322a1d;
+  --tier-gray: #8d8173;  --tier-gray-bg: #2a2421;
+
+  --age-ok:   #6fae84;
+  --age-warn: #d8af6f;
+  --age-bad:  #d6795a;
+
+  --shadow-1: 0 1px 2px rgba(0,0,0,.3);
+  --shadow-2: 0 6px 22px rgba(0,0,0,.45);
+  --shadow-drawer: -8px 0 30px rgba(0,0,0,.5);
+}
+
+/* honor system preference unless a cookie set data-theme */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+    --bg:#1a1614; --surface:#221d1a; --surface-2:#2a2421; --surface-3:#332c28;
+    --border:#38312c; --border-strong:#4a4039; --text:#f3ece2; --text-2:#c2b6a6; --text-3:#8d8173;
+    --accent:#6fae84; --accent-strong:#84c098; --accent-soft:#21302a;
+    --deal:#d8af6f; --deal-soft:#322a1d; --danger:#d6795a; --danger-soft:#3a241c; --on-accent:#14110f;
+    --tier-fire:#e57050; --tier-fire-bg:#3a221c; --tier-moss:#6fae84; --tier-moss-bg:#21302a;
+    --tier-amber:#d8af6f; --tier-amber-bg:#322a1d; --tier-gray:#8d8173; --tier-gray-bg:#2a2421;
+    --age-ok:#6fae84; --age-warn:#d8af6f; --age-bad:#d6795a;
+    --shadow-1:0 1px 2px rgba(0,0,0,.3); --shadow-2:0 6px 22px rgba(0,0,0,.45); --shadow-drawer:-8px 0 30px rgba(0,0,0,.5);
+  }
+}

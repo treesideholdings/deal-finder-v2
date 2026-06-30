@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import score_pill, stage_badge, spread_val, empty_state, aging_badge %}
+{% block title %}Today · {{ BRAND }}{% endblock %}
+{% block page_title %}Today{% endblock %}
+
+{% macro deal_row(d, show_aging=False) %}
+  <a class="deal-card" href="/deals/{{ d.id }}" hx-get="/deals/{{ d.id }}/drawer" hx-target="#drawer-host" hx-swap="innerHTML" @click.prevent>
+    <img class="thumb" src="{{ (d.photos or ['https://picsum.photos/seed/'~d.id~'/200/160'])[0] }}" alt="" loading="lazy">
+    <div class="body">
+      <div class="addr">{{ d.address_full or 'Address pending' }}</div>
+      <div class="sub">
+        <span class="mono">{{ d.price|money_k }}</span>
+        <span>spread {{ spread_val(d.spread) }}</span>
+        {% if show_aging %}{{ aging_badge(d.stage_changed_at) }} in {{ STAGE_LABELS.get(d.stage, '—') }}{% endif %}
+        <span class="muted">{{ d.city }}, {{ d.state }}</span>
+      </div>
+    </div>
+    {{ score_pill(d.deal_score) }}
+  </a>
+{% endmacro %}
+
+{% block content %}
+<div class="page-wrap">
+  <div class="row-flex mb-4" style="justify-content:space-between">
+    <div>
+      <div class="t-20" style="font-weight:700;letter-spacing:-.02em">Good {{ 'morning' if False else 'day' }}, {{ current_user.full_name.split()[0] }}.</div>
+      <div class="muted">{{ REGION }} · {{ funnel|sum(attribute='count') }} deals in pipeline</div>
+    </div>
+    <a class="btn btn-primary" href="/deals?v=hot&min_score=85"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6 4.6 2.3 7.4-6.3-4.6L5.7 21 8 14 2 9.4h7.6z"/></svg> Hunt hot deals</a>
+  </div>
+
+  <div class="today-grid wrap-2col">
+    <div>
+      {# New since last login #}
+      <div class="card card-pad mb-4">
+        <h3 class="section-title">New since you last logged in <span class="count">· {{ new_count }}</span></h3>
+        {% if new_cards %}
+          <div class="today-grid" style="gap:var(--s-2)">{% for d in new_cards %}{{ deal_row(d) }}{% endfor %}</div>
+          {% if new_count > new_cards|length %}<a class="btn btn-ghost btn-sm mt-3" href="/deals?sort=newest">View all {{ new_count }} →</a>{% endif %}
+        {% else %}{{ empty_state('All caught up', 'No new listings since your last visit.') }}{% endif %}
+      </div>
+
+      {# High score & unreviewed #}
+      <div class="card card-pad mb-4">
+        <h3 class="section-title">High-score &amp; unreviewed <span class="count">· score ≥ 70</span></h3>
+        {% if high %}
+          <div class="today-grid" style="gap:var(--s-2)">{% for d in high %}{{ deal_row(d) }}{% endfor %}</div>
+        {% else %}{{ empty_state('Nothing to review', 'No unreviewed deals scoring 70+.') }}{% endif %}
+      </div>
+    </div>
+
+    <div>
+      {# Stalled #}
+      <div class="card card-pad mb-4">
+        <h3 class="section-title" style="color:var(--danger)">Stalled in pipeline <span class="count">· &gt; 7 days</span></h3>
+        {% if stalled %}
+          <div class="today-grid" style="gap:var(--s-2)">{% for d in stalled %}{{ deal_row(d, show_aging=True) }}{% endfor %}</div>
+        {% else %}{{ empty_state('Pipeline is moving', 'Nothing has stalled past 7 days.') }}{% endif %}
+      </div>
+
+      {# Mentions & tasks #}
+      <div class="card card-pad mb-4">
+        <h3 class="section-title">Mentions &amp; tasks <span class="count">· assigned to you</span></h3>
+        {% if tasks or mentions %}
+          {% for m in mentions %}
+            <a class="deal-card" href="{{ m.link or '#' }}"><div class="body"><div class="addr" style="font-weight:500">{{ m.body }}</div><div class="sub">{{ m.created_at|ago }}</div></div></a>
+          {% endfor %}
+          {% for t in tasks %}
+            <label class="deal-card" style="cursor:pointer">
+              <input type="checkbox" hx-post="/api/task/{{ t.id }}/toggle" hx-swap="none" {{ 'checked' if t.status=='done' }} style="width:auto">
+              <div class="body"><div class="addr" style="font-weight:500">{{ t.title }}</div>
+                <div class="sub"><span>{{ t.address_full or 'General' }}</span>{% if t.due_date %}<span class="muted">due {{ t.due_date }}</span>{% endif %}</div></div>
+            </label>
+          {% endfor %}
+        {% else %}{{ empty_state('No open tasks', 'You have no mentions or tasks right now.') }}{% endif %}
+      </div>
+    </div>
+  </div>
+
+  {# Funnel #}
+  <div class="card card-pad">
+    <h3 class="section-title">Pipeline funnel</h3>
+    <div class="funnel">
+      {% set tones = ['var(--text-3)','var(--amber-500)','var(--moss-500)','var(--accent-strong)','var(--accent)'] %}
+      {% for s in funnel %}
+        <a class="funnel-seg" href="/pipeline" style="background:{{ tones[loop.index0] }};opacity:{{ 0.55 + 0.45 * (s.count / funnel_max) }}">
+          <div class="n">{{ s.count }}</div><div class="l">{{ s.label }} · {{ s.spread|money_k }}</div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

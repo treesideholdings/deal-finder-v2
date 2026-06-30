@@ -1,0 +1,10 @@
+{% from '_macros.html' import tag_chip %}
+<div class="tags-host row-flex" style="flex-wrap:wrap;gap:6px" x-data="{adding:false}">
+  {% for t in tags %}{{ tag_chip(t, removable=true, listing_id=listing_id) }}{% endfor %}
+  <template x-if="!adding"><span class="tag" style="cursor:pointer;border-style:dashed" @click="adding=true">+ tag</span></template>
+  <template x-if="adding">
+    <form hx-post="/api/listing/{{ listing_id }}/tag" hx-target="closest .tags-host" hx-swap="outerHTML" @submit="adding=false" style="display:inline-flex;gap:4px">
+      <input type="text" name="tag" placeholder="tag…" autofocus style="width:90px;padding:1px 6px;font-size:var(--t-12)" @keydown.escape="adding=false">
+    </form>
+  </template>
+</div>

@@ -1,0 +1,45 @@
+{% from '_macros.html' import spread_val %}
+<div class="overview-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4)">
+  <div>
+    <h4 class="section-title">Economics <span class="muted" style="font-weight:400">· click a value to edit</span></h4>
+    {% set efields = [('price','Price'),('arv','ARV'),('est_repair_cost','Est. repairs')] %}
+    <div class="field-grid">
+      {% for field, label in efields %}
+        <div class="kv"><div class="k">{{ label }}</div>{% with field=field %}{% include 'deals/_field.html' %}{% endwith %}</div>
+      {% endfor %}
+      <div class="kv"><div class="k">Spread</div><div class="v mono">{{ spread_val(l.spread) }}</div></div>
+      <div class="kv"><div class="k">70% rule (MAO)</div><div class="v mono">{{ (l.score_breakdown.detail.mao if l.score_breakdown)|money }}</div></div>
+      <div class="kv"><div class="k">Meets 70%</div><div class="v">{{ 'Yes ✓' if l.meets_70 else 'No' }}</div></div>
+    </div>
+  </div>
+
+  <div>
+    <h4 class="section-title">Property</h4>
+    <div class="field-grid">
+      {% set pfields = [('beds','Beds'),('baths','Baths'),('sqft','Sqft'),('year_built','Year built'),('property_type','Type'),('zip','Zip')] %}
+      {% for field, label in pfields %}
+        <div class="kv"><div class="k">{{ label }}</div>{% with field=field %}{% include 'deals/_field.html' %}{% endwith %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<h4 class="section-title mt-4">Address</h4>
+<div class="field-grid">
+  {% set afields = [('address_full','Street'),('city','City'),('state','State')] %}
+  {% for field, label in afields %}
+    <div class="kv"><div class="k">{{ label }}</div>{% with field=field %}{% include 'deals/_field.html' %}{% endwith %}</div>
+  {% endfor %}
+</div>
+
+<h4 class="section-title mt-4">Contact</h4>
+<div class="field-grid">
+  <div class="kv"><div class="k">Lister</div><div class="v">{{ l.lister_name or '—' }}</div></div>
+  <div class="kv"><div class="k">Phone</div>{% with field='contact_phone' %}{% include 'deals/_field.html' %}{% endwith %}</div>
+  <div class="kv"><div class="k">Email</div><div class="v">{{ l.contact_email or l.lister_email or '—' }}</div></div>
+</div>
+
+{% if l.description %}
+<h4 class="section-title mt-4">Description</h4>
+<p class="muted">{{ l.description }}</p>
+{% endif %}

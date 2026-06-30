@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Deals · {{ BRAND }}{% endblock %}
+{% block page_title %}Deals{% endblock %}
+
+{% block content %}
+<div x-data="{filtersOpen: {{ 'false' if rail_collapsed else 'true' }}, density:'default'}">
+  {# sub-tabs Browse / Map / Add #}
+  <div class="deals-toolbar">
+    <div class="sub-tabs">
+      <a class="sub-tab active" href="/deals">Browse</a>
+      <a class="sub-tab" href="/deals?view=map">Map</a>
+      <a class="sub-tab" href="/deals/new">+ Add</a>
+    </div>
+    <button class="btn btn-sm" @click="filtersOpen=!filtersOpen">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18M7 12h10M10 20h4"/></svg>
+      <span x-text="filtersOpen ? 'Hide filters' : 'Filters'"></span>
+    </button>
+    <div class="spacer" style="flex:1"></div>
+    {# density + column gear #}
+    <div x-data="{open:false}" style="position:relative">
+      <button class="btn btn-sm btn-icon" @click="open=!open" title="Display settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M1 12h4M19 12h4M4.2 19.8L7 17M17 7l2.8-2.8"/></svg>
+      </button>
+      <div x-show="open" x-cloak @click.outside="open=false" class="menu" style="position:absolute;top:110%;right:0;z-index:20">
+        <div style="padding:7px 12px;font-size:var(--t-12);color:var(--text-3)">Row density</div>
+        <div class="menu-item" @click="density='dense'; open=false">Compact</div>
+        <div class="menu-item" @click="density='default'; open=false">Default</div>
+        <div class="menu-item" @click="density='comfy'; open=false">Comfortable</div>
+      </div>
+    </div>
+    <select hx-get="/deals/rows" hx-target="#deal-rows" hx-include="#filter-form" name="sort"
+            onchange="document.querySelector('#filter-form [name=sort]').value=this.value"
+            style="width:auto">
+      <option value="score" {{ 'selected' if sort=='score' }}>Sort: Score</option>
+      <option value="spread" {{ 'selected' if sort=='spread' }}>Sort: Spread</option>
+      <option value="price" {{ 'selected' if sort=='price' }}>Sort: Price</option>
+      <option value="posted" {{ 'selected' if sort=='posted' }}>Sort: Newest post</option>
+    </select>
+  </div>
+
+  {# saved view tabs #}
+  <div class="view-tabs">
+    {% for v in saved_views %}
+      {% set qs = [] %}{% for k, val in v.params.items() %}{% set _ = qs.append(k ~ '=' ~ val) %}{% endfor %}
+      <a class="view-tab {{ 'active' if active_view==v.id }}" href="/deals?v={{ v.id }}{% if qs %}&{{ qs|join('&') }}{% endif %}">{{ v.name }}</a>
+    {% endfor %}
+    <a class="view-tab {{ 'active' if active_view=='mine' }}" href="/deals?v=mine&assigned_to={{ current_user.id }}">My pipeline</a>
+  </div>
+
+  {# active filter chips #}
+  {% if chips %}
+  <div class="chips">
+    {% for c in chips %}
+      {% set drop = [] %}{% for cc in chips if cc.key != c.key %}{% set _ = drop.append(cc.key ~ '=' ~ request.args.get(cc.key)) %}{% endfor %}
+      <span class="chip">{{ c.label }}: {{ c.value }} <a href="/deals?{{ drop|join('&') }}">×</a></span>
+    {% endfor %}
+    <a class="chip" style="background:var(--surface-2);color:var(--text-2)" href="/deals">Clear all</a>
+  </div>
+  {% endif %}
+
+  {# compact KPI row #}
+  <div class="kpi-row">
+    <div class="kpi"><div class="label">Total live</div><div class="value">{{ kpis.live }}</div></div>
+    <div class="kpi"><div class="label">Avg score</div><div class="value accent">{{ kpis.avg_score }}</div></div>
+    <div class="kpi"><div class="label">Hot ≥85</div><div class="value deal">{{ kpis.hot }}</div></div>
+    <div class="kpi"><div class="label">Stalled</div><div class="value danger">{{ kpis.stalled }}</div></div>
+    <div class="kpi"><div class="label">Closed / mo</div><div class="value">{{ kpis.closed_month }}</div></div>
+  </div>
+
+  <div class="deals-layout" :class="filtersOpen ? '' : 'collapsed'">
+    <div x-show="filtersOpen" x-cloak>{% include 'deals/_filters.html' %}</div>
+    <div>
+      <div class="tbl-wrap">
+        <table class="tbl" :class="density">
+          <thead><tr>
+            <th class="sticky-1" style="left:0">Score</th>
+            <th class="sticky-2" style="left:64px">Address</th>
+            <th class="num sticky-2" style="left:304px">Price</th>
+            <th class="num">ARV</th><th class="num">Repairs</th><th class="num">Spread</th>
+            <th class="num">70%</th><th>Type</th><th class="num">Bd/Ba</th><th class="num">Sqft</th>
+            <th>Stage</th><th>Lister</th><th>Posted</th><th></th>
+          </tr></thead>
+          <tbody id="deal-rows">{% include 'deals/_rows.html' %}</tbody>
+        </table>
+      </div>
+      <div class="muted mt-3" style="font-size:var(--t-12)">{{ total }} deals shown · click a row for detail</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

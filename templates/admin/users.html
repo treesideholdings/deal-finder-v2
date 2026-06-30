@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import initials_badge %}
+{% block title %}Admin · Users · {{ BRAND }}{% endblock %}
+{% block page_title %}Admin — Users{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <div class="muted mb-4">{{ users|length }} team member{{ 's' if users|length != 1 }}</div>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Last login</th><th></th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr class="row">
+          <td><div class="row-flex" style="gap:var(--s-2)">{{ initials_badge(u.full_name) }}<span style="font-weight:600">{{ u.full_name }}</span></div></td>
+          <td class="muted">{{ u.email }}</td>
+          <td>
+            <form method="post" action="/admin/users/{{ u.id }}/role" style="display:inline">
+              <select name="role" onchange="this.form.submit()" style="width:auto">
+                <option value="admin" {{ 'selected' if u.role=='admin' }}>Admin</option>
+                <option value="member" {{ 'selected' if u.role=='member' }}>Member</option>
+                <option value="client" {{ 'selected' if u.role=='client' }}>Client</option>
+              </select>
+            </form>
+          </td>
+          <td>
+            <span class="stage-badge {{ 'stage-lead' if u.active else 'stage-none' }}">{{ 'Active' if u.active else 'Disabled' }}</span>
+          </td>
+          <td class="muted" style="font-size:var(--t-12)">{{ u.last_login_at|ago if u.last_login_at else 'Never' }}</td>
+          <td>
+            <form method="post" action="/admin/users/{{ u.id }}/toggle" style="display:inline">
+              <input type="hidden" name="field" value="active">
+              <button class="btn btn-sm {{ 'btn-danger' if u.active else '' }}" type="submit">{{ 'Disable' if u.active else 'Enable' }}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

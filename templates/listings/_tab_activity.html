@@ -1,0 +1,16 @@
+<h4 class="section-title">Activity timeline</h4>
+{% if events %}
+  <div class="timeline" style="display:flex;flex-direction:column;gap:0">
+    {% for e in events %}
+      <div class="row-flex" style="gap:var(--s-3);align-items:flex-start;padding:var(--s-3) 0;border-bottom:1px solid var(--border)">
+        <span class="tag" style="text-transform:capitalize;flex-shrink:0">{{ e.kind|replace('_',' ') }}</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:500;font-size:var(--t-14)">{{ e.summary }}</div>
+          <div class="muted" style="font-size:var(--t-12)">{{ e.user_name or 'System' }} · {{ e.created_at|ago }}</div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="muted">No activity recorded yet.</div>
+{% endif %}

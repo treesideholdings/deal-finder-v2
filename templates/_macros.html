@@ -1,0 +1,68 @@
+{# Reusable presentational macros. Keep these purely presentational. #}
+
+{% macro score_pill(score) %}
+  {%- set t = score|tier -%}
+  <span class="score {{ t }}" title="Deal score {{ score|scorefmt }}/100"><span class="em">{{ score|tier_emoji }}</span>{{ score|scorefmt }}</span>
+{% endmacro %}
+
+{% macro stage_badge(stage) %}
+  {%- if stage -%}
+    <span class="stage-badge stage-{{ stage }}">{{ STAGE_LABELS[stage] }}</span>
+  {%- else -%}
+    <span class="stage-badge stage-none">Unreviewed</span>
+  {%- endif -%}
+{% endmacro %}
+
+{% macro tag_chip(t, removable=false, listing_id=None) %}
+  <span class="tag {{ 'fire' if t == 'fire' else '' }}">{{ t }}{% if removable %}<span class="x" hx-post="/api/listing/{{ listing_id }}/untag" hx-vals='{"tag": "{{ t }}"}' hx-target="closest .tags-host" hx-swap="outerHTML">×</span>{% endif %}</span>
+{% endmacro %}
+
+{% macro star(listing_id, is_saved) %}
+  <button class="star-btn {{ 'on' if is_saved else '' }}" title="Save"
+          hx-post="/api/listing/{{ listing_id }}/save" hx-swap="outerHTML" hx-target="this">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="{{ 'currentColor' if is_saved else 'none' }}" stroke="currentColor" stroke-width="2">
+      <polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>
+  </button>
+{% endmacro %}
+
+{% macro initials_badge(name) %}
+  <span class="initials" title="{{ name }}">{{ name|initials }}</span>
+{% endmacro %}
+
+{% macro aging_badge(stage_changed_at) %}
+  {%- set d = stage_changed_at|days_since -%}
+  {%- set cls = 'ok' if d < 3 else ('warn' if d <= 7 else 'bad') -%}
+  <span class="aging {{ cls }}" title="{{ d }} days in stage">{{ d }}d</span>
+{% endmacro %}
+
+{% macro spread_val(v) %}
+  {%- if v is not none -%}
+    <span class="{{ 'spread-pos' if v >= 0 else 'spread-neg' }}">{{ v|money_k }}</span>
+  {%- else -%}—{%- endif -%}
+{% endmacro %}
+
+{% macro empty_state(title, sub='') %}
+  <div class="empty">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-6 9 6v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21V12h6v9"/></svg>
+    <div style="font-weight:600;color:var(--text-2)">{{ title }}</div>
+    {% if sub %}<div style="margin-top:4px">{{ sub }}</div>{% endif %}
+  </div>
+{% endmacro %}
+
+{% macro stage_menu(listing_id, current) %}
+  <div x-data="{open:false}" style="position:relative;display:inline-block">
+    <span @click="open=!open">{{ stage_badge(current) }}</span>
+    <div x-show="open" x-cloak @click.outside="open=false" class="menu" style="position:absolute;top:110%;left:0;z-index:20">
+      {% for s in ALL_STAGES %}
+        <div class="menu-item {{ 'danger' if s == 'dead' else '' }}"
+             hx-post="/api/listing/{{ listing_id }}/stage" hx-vals='{"stage": "{{ s }}"}'
+             hx-target="closest .stage-host" hx-swap="outerHTML" @click="open=false">
+          {{ STAGE_LABELS[s] }}
+        </div>
+      {% endfor %}
+      <div class="menu-sep"></div>
+      <div class="menu-item" hx-post="/api/listing/{{ listing_id }}/stage" hx-vals='{"stage": ""}'
+           hx-target="closest .stage-host" hx-swap="outerHTML" @click="open=false">Clear (Unreviewed)</div>
+    </div>
+  </div>
+{% endmacro %}

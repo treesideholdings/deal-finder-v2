@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Pipeline · {{ BRAND }}{% endblock %}
+{% block page_title %}Pipeline{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <div class="deals-toolbar">
+    <div class="sub-tabs">
+      <a class="sub-tab" href="/deals">Browse</a>
+      <a class="sub-tab" href="/deals?view=map">Map</a>
+      <a class="sub-tab active" href="/pipeline">Pipeline</a>
+    </div>
+    <div class="spacer" style="flex:1"></div>
+    <span class="muted" style="font-size:var(--t-12)">Drag a card between columns to change its stage</span>
+  </div>
+
+  <div id="board-inner">{% include 'pipeline/_board_inner.html' %}</div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var dragId = null;
+
+  function onDragStart(e) {
+    var card = e.target.closest('.kcard');
+    if (!card) return;
+    dragId = card.getAttribute('data-id');
+    card.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    try { e.dataTransfer.setData('text/plain', dragId); } catch (err) {}
+  }
+  function onDragEnd(e) {
+    var card = e.target.closest('.kcard');
+    if (card) card.classList.remove('dragging');
+    document.querySelectorAll('.kcol-body.dragover').forEach(function (b) { b.classList.remove('dragover'); });
+  }
+  function bindBoard() {
+    document.querySelectorAll('.kcol-body').forEach(function (body) {
+      body.addEventListener('dragover', function (e) { e.preventDefault(); body.classList.add('dragover'); });
+      body.addEventListener('dragleave', function () { body.classList.remove('dragover'); });
+      body.addEventListener('drop', function (e) {
+        e.preventDefault();
+        body.classList.remove('dragover');
+        var stage = body.getAttribute('data-stage');
+        if (dragId && stage && window.htmx) {
+          window.htmx.ajax('POST', '/pipeline/move', {
+            target: '#board-inner', swap: 'innerHTML',
+            values: { id: dragId, stage: stage }
+          });
+        }
+        dragId = null;
+      });
+    });
+  }
+  document.addEventListener('dragstart', onDragStart);
+  document.addEventListener('dragend', onDragEnd);
+  document.addEventListener('DOMContentLoaded', bindBoard);
+  // re-bind after HTMX swaps the board
+  document.body.addEventListener('htmx:afterSwap', function (e) {
+    if (e.target && e.target.id === 'board-inner') bindBoard();
+  });
+  if (document.readyState !== 'loading') bindBoard();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" aria-label="Treeside">
+  <!-- geometric tree mark: trunk + three stacked canopy chevrons forming a roofline -->
+  <path d="M16 3 L26 12 H20 L26 18 H21 L27 24 H5 L11 18 H6 L12 12 H6 Z" fill="currentColor"/>
+  <rect x="14.4" y="23" width="3.2" height="6" rx="1" fill="currentColor"/>
+</svg>
