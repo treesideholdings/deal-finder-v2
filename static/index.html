@@ -3,11 +3,19 @@
 <head>
   <meta charset="utf-8">
   <title>Treeside Deal Finder</title>
-  <meta http-equiv="refresh" content="0; url=/">
-  <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+  <meta http-equiv="refresh" content="0; url=/port/5000/">
+  <style>
+    body { font-family: -apple-system, system-ui, sans-serif; background:#fbf8f3; color:#1a1614;
+           display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; }
+    .box { text-align:center; }
+    .spin { width:24px; height:24px; border:2px solid #3f6b4e33; border-top-color:#3f6b4e;
+            border-radius:50%; animation:s 0.8s linear infinite; margin:0 auto 16px; }
+    @keyframes s { to { transform: rotate(360deg); } }
+  </style>
 </head>
 <body>
-  <script>window.location.replace('/');</script>
-  <noscript>Loading Treeside Deal Finder…</noscript>
+  <div class="box"><div class="spin"></div>Opening Treeside Deal Finder…</div>
+  <script>window.location.replace('/port/5000/');</script>
 </body>
 </html>

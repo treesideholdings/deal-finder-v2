@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 
 from flask import Flask, request
 from flask_login import LoginManager, current_user
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 import db_adapter as db
 from config import get_config
@@ -52,6 +53,19 @@ def create_app() -> Flask:
     app = Flask(__name__)
     cfg = get_config()
     app.config.from_object(cfg)
+
+    # When hosted behind the pplx.app port proxy, every URL is prefixed with
+    # /port/5000 — make Flask aware of that so url_for() produces correct paths.
+    script_root = os.environ.get("APPLICATION_ROOT_PREFIX", "")
+    if script_root:
+        app.config["APPLICATION_ROOT"] = script_root
+        @app.before_request
+        def _set_script_root():
+            request.environ["SCRIPT_NAME"] = script_root
+            path = request.environ.get("PATH_INFO", "")
+            if path.startswith(script_root):
+                request.environ["PATH_INFO"] = path[len(script_root):] or "/"
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
     # In dev/preview over http the __Host- cookie needs secure off unless https.
     if os.environ.get("COOKIE_SECURE", "0") != "1":
         app.config["SESSION_COOKIE_NAME"] = "dealfinder_session"
