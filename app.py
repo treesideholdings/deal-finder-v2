@@ -69,8 +69,16 @@ def create_app() -> Flask:
                 environ["PATH_INFO"] = path[len(script_root):] or "/"
             return inner(environ, start_response)
         app.wsgi_app = _script_name_middleware
-    # In dev/preview over http the __Host- cookie needs secure off unless https.
-    if os.environ.get("COOKIE_SECURE", "0") != "1":
+    # In production behind the pplx.app proxy we MUST keep the __Host- prefix
+    # (the edge strips non-__Host- cookies). When hosted under a port prefix,
+    # treat this as production-https regardless of COOKIE_SECURE env.
+    if script_root:
+        app.config["SESSION_COOKIE_SECURE"] = True
+        # __Host- prefix requires Path=/ exactly and no Domain attribute.
+        app.config["SESSION_COOKIE_PATH"] = "/"
+        app.config["SESSION_COOKIE_DOMAIN"] = None
+    elif os.environ.get("COOKIE_SECURE", "0") != "1":
+        # Local http dev only — drop __Host- (browsers reject it over http).
         app.config["SESSION_COOKIE_NAME"] = "dealfinder_session"
         app.config["SESSION_COOKIE_SECURE"] = False
 
