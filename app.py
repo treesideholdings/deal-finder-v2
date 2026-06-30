@@ -54,18 +54,21 @@ def create_app() -> Flask:
     cfg = get_config()
     app.config.from_object(cfg)
 
+    # ProxyFix first — honour X-Forwarded-* headers from the pplx.app edge.
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
     # When hosted behind the pplx.app port proxy, every URL is prefixed with
-    # /port/5000 — make Flask aware of that so url_for() produces correct paths.
-    script_root = os.environ.get("APPLICATION_ROOT_PREFIX", "")
+    # /port/5000. Wrap the WSGI app to set SCRIPT_NAME so url_for() prepends it.
+    script_root = os.environ.get("APPLICATION_ROOT_PREFIX", "").rstrip("/")
     if script_root:
-        app.config["APPLICATION_ROOT"] = script_root
-        @app.before_request
-        def _set_script_root():
-            request.environ["SCRIPT_NAME"] = script_root
-            path = request.environ.get("PATH_INFO", "")
+        inner = app.wsgi_app
+        def _script_name_middleware(environ, start_response):
+            environ["SCRIPT_NAME"] = script_root
+            path = environ.get("PATH_INFO", "")
             if path.startswith(script_root):
-                request.environ["PATH_INFO"] = path[len(script_root):] or "/"
-    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
+                environ["PATH_INFO"] = path[len(script_root):] or "/"
+            return inner(environ, start_response)
+        app.wsgi_app = _script_name_middleware
     # In dev/preview over http the __Host- cookie needs secure off unless https.
     if os.environ.get("COOKIE_SECURE", "0") != "1":
         app.config["SESSION_COOKIE_NAME"] = "dealfinder_session"
@@ -193,6 +196,30 @@ def create_app() -> Flask:
     @app.route("/healthz")
     def healthz():
         return {"ok": True, "listings": db.count_listings({"status": None})}
+
+    # When mounted behind a port prefix, rewrite absolute-path URLs in HTML
+    # responses (href/src/action/hx-* and a few JS string literals) to include
+    # the prefix. Cheap regex pass — only runs when APPLICATION_ROOT_PREFIX set.
+    if script_root:
+        import re
+        _RE = re.compile(
+            r'((?:href|src|action|hx-get|hx-post|hx-delete|hx-patch|hx-put|formaction|data-href|data-url)=)"(/(?!/|port/)[^"]*)"'
+        )
+        _RE_JS = re.compile(r"((?:fetch|location\.(?:href|replace|assign)|window\.location\s*=)\s*\(?\s*[\'\"])(/(?!/|port/)[^\'\"]*)")
+        def _rewrite(html: str) -> str:
+            html = _RE.sub(lambda m: m.group(1) + '"' + script_root + m.group(2) + '"', html)
+            html = _RE_JS.sub(lambda m: m.group(1) + script_root + m.group(2), html)
+            return html
+        @app.after_request
+        def _prefix_urls(resp):
+            ct = resp.headers.get("Content-Type", "")
+            if "text/html" in ct and resp.direct_passthrough is False:
+                try:
+                    data = resp.get_data(as_text=True)
+                    resp.set_data(_rewrite(data))
+                except Exception:
+                    pass
+            return resp
 
     return app
 
