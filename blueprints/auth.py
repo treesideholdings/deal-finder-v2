@@ -37,19 +37,10 @@ def login():
 
 @bp.route("/signup", methods=["GET", "POST"])
 def signup():
-    if request.method == "POST":
-        email = request.form.get("email", "").strip()
-        pw = request.form.get("password", "")
-        name = request.form.get("full_name", "").strip() or email.split("@")[0]
-        if not email or not pw:
-            flash("Email and password are required.", "error")
-        elif db.get_user_by_email(email):
-            flash("An account with that email already exists.", "error")
-        else:
-            uid = db.create_user(email, generate_password_hash(pw), name, role="member")
-            login_user(_user_obj(db.get_user(uid)), remember=True)
-            return redirect(url_for("today.index"))
-    return render_template("auth/signup.html")
+    # Self-registration disabled for the preview build. Use the seeded demo
+    # accounts or have an admin create accounts via the Admin panel.
+    flash("Sign-up is disabled on this preview. Use a demo account.", "error")
+    return redirect(url_for("auth.login"))
 
 
 @bp.route("/forgot", methods=["GET", "POST"])

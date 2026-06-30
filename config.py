@@ -7,13 +7,24 @@ preview use. When we move to Postgres, only DB_BACKEND + DATABASE_URL change.
 from __future__ import annotations
 
 import os
+import secrets
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 
 
+def _secret_key() -> str:
+    """Return SECRET_KEY from env; fall back to a per-process random key.
+
+    The random fallback means every restart invalidates existing sessions,
+    which is acceptable for a preview deployment but is clearly not a stable
+    production secret.  A fixed known string would allow session forgery.
+    """
+    return os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+
+
 class Config:
-    SECRET_KEY = os.environ.get("SECRET_KEY", "dev-treeside-deal-finder-v2")
+    SECRET_KEY = _secret_key()
 
     # Data layer ----------------------------------------------------------
     # "sqlite" today; "postgres" later. db_adapter dispatches on this.
